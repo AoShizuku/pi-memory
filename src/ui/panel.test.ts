@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import type { KeybindingsManager, Theme } from "@earendil-works/pi-coding-agent";
 import { visibleWidth } from "@earendil-works/pi-tui";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { deleteMemory, loadMemory, type MemoryItem, purgeTrash } from "../store.js";
 import { ChoicePanel, TextPrompt } from "./choice.js";
@@ -114,10 +114,11 @@ describe("MemoryPanel", () => {
 		expect(screen()[1]).toBe("search   type to filter by title, hook, file or content");
 
 		await press(CTRL_D, CTRL_D);
-		expect(screen()[0]).toContain("deleted Reply in Chinese (lang.md in trash)");
+		// Deleting moves the file, rewrites the index and reloads: real file I/O, so poll instead of a fixed wait.
+		await vi.waitFor(() => expect(screen()[0]).toContain("deleted Reply in Chinese (lang.md in trash)"));
 		expect(await readFile(join(dir, "MEMORY.md"), "utf8")).toBe("- [pi pinned](pin.md) - version\n- [Gone](gone.md) - dangling");
 		// The selection falls to the next memory.
-		expect(screen()[2]).toContain("pi pinned");
+		await vi.waitFor(() => expect(screen()[2]).toContain("pi pinned"));
 	});
 
 	it("puts the selected row on the error surface while armed", async () => {
@@ -157,8 +158,8 @@ describe("MemoryPanel", () => {
 		await press(CTRL_D);
 		expect(screen().at(-1)).toMatch(/^press ctrl\+d again to delete .*old-copy for good/u);
 		await press(CTRL_D);
-		expect(screen()[0]).toContain("purged old-copy");
-		expect(screen().some((line) => line.includes("old trash"))).toBe(false);
+		await vi.waitFor(() => expect(screen()[0]).toContain("purged old-copy"));
+		await vi.waitFor(() => expect(screen().some((line) => line.includes("old trash"))).toBe(false));
 	});
 
 	it("clears the search before closing", async () => {
