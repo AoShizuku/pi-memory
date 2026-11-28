@@ -1,6 +1,6 @@
 {
 	"name": "@aoshizuku/pi-memory",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": false,
 	"type": "module",
 	"description": "Persistent project memory for pi: a MEMORY.md index plus per-topic files, stored in the project or on the local machine.",
