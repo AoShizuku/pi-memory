@@ -1,4 +1,4 @@
-// Drawing helpers, same design language as /provider, /background, /agents and /sessions (plugins/design_style.md):
+// Drawing helpers, same design language as /provider, /background, /agents and /sessions (pi-shizuku's design_style.md):
 // selection rows carry an accent bar plus the theme's selection surface; destructive keys need a second press.
 
 import { homedir } from "node:os";
