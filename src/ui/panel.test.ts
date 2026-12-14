@@ -67,12 +67,14 @@ async function open(dir: string, trash: string, page: Page = "memories") {
 	};
 	const panel = new MemoryPanel(host, theme, keys, source, () => (closed = true), page);
 	panels.push(panel);
-	await flush();
+	const screen = (width = 120) => panel.render(width).map(plain);
+	// The first load is real file I/O: poll for it instead of a fixed wait.
+	await vi.waitFor(() => expect(screen().join("\n")).not.toContain("loading…"));
 	const press = async (...inputs: string[]) => {
 		for (const input of inputs) panel.handleInput(input);
 		await flush();
 	};
-	return { panel, press, viewed, closed: () => closed, screen: (width = 120) => panel.render(width).map(plain) };
+	return { panel, press, viewed, closed: () => closed, screen };
 }
 
 describe("MemoryPanel", () => {
